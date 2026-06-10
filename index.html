@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bottom of the Ninth</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f7fbff;
+      --muted: #aac1d7;
+      --panel: rgba(7, 18, 31, 0.72);
+      --accent: #f5c542;
+      --accent-2: #34d399;
+      --danger: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(65, 180, 255, 0.28), transparent 28%),
+        linear-gradient(135deg, #07121f 0%, #113f48 42%, #1f5134 100%);
+      color: var(--ink);
+      overflow: hidden;
+    }
+
+    main {
+      width: min(1120px, 100vw);
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      padding: clamp(14px, 2.4vw, 30px);
+    }
+
+    header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 58px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 4.5rem);
+      line-height: 0.9;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .scorebug {
+      min-width: 228px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(14px);
+    }
+
+    .scorebug span {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .scorebug strong {
+      font-size: 1rem;
+      text-align: right;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    canvas {
+      width: 100%;
+      max-height: calc(100vh - 188px);
+      aspect-ratio: 16 / 9;
+      display: block;
+      border-radius: 8px;
+      background: #87c5ff;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.38);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: auto 18px 18px auto;
+      width: min(360px, calc(100% - 36px));
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      background: rgba(6, 18, 30, 0.74);
+      backdrop-filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .overlay b {
+      display: block;
+      margin-bottom: 3px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .overlay p {
+      margin: 0;
+      color: #edf7ff;
+      font-size: clamp(1rem, 1.8vw, 1.35rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+    }
+
+    button {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #172033;
+      cursor: pointer;
+      transition: transform 160ms ease, filter 160ms ease;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .time {
+      min-width: 82px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        overflow: auto;
+      }
+
+      main {
+        min-height: 100svh;
+        grid-template-rows: auto auto auto;
+        align-content: start;
+      }
+
+      header {
+        align-items: stretch;
+        flex-direction: column;
+        justify-content: flex-start;
+        min-height: 0;
+      }
+
+      .scorebug {
+        min-width: 0;
+      }
+
+      canvas {
+        max-height: none;
+      }
+
+      .overlay {
+        inset: auto 10px 10px 10px;
+        width: auto;
+      }
+
+      .controls {
+        grid-template-columns: auto 1fr;
+        align-self: start;
+      }
+
+      .time {
+        grid-column: 1 / -1;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Bottom of the Ninth</h1>
+      <div class="scorebug" aria-label="Scoreboard">
+        <span>Away</span><strong id="awayScore">4</strong>
+        <span>Home</span><strong id="homeScore">3</strong>
+        <span>Count</span><strong id="countText">3-2</strong>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="Animated baseball video">
+      <canvas id="field" width="1600" height="900"></canvas>
+      <div class="overlay" aria-live="polite">
+        <b id="chapter">The Pitch</b>
+        <p id="caption">Full count. Two outs. The stadium holds its breath.</p>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button id="playPause" type="button" aria-label="Pause">
+        <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 5h4v14H6zM14 5h4v14h-4z"></path>
+        </svg>
+        <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+          <path d="M8 5v14l11-7z"></path>
+        </svg>
+      </button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Playback progress">
+      <div class="time" id="timeText">0:00 / 0:18</div>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("field");
+    const ctx = canvas.getContext("2d");
+    const scrub = document.getElementById("scrub");
+    const playPause = document.getElementById("playPause");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
+    const timeText = document.getElementById("timeText");
+    const chapter = document.getElementById("chapter");
+    const caption = document.getElementById("caption");
+    const homeScore = document.getElementById("homeScore");
+    const countText = document.getElementById("countText");
+
+    const duration = 18;
+    let playing = true;
+    let startedAt = performance.now();
+    let pausedAt = 0;
+    let activeTime = 0;
+
+    const chapters = [
+      { at: 0, title: "The Pitch", text: "Full count. Two outs. The stadium holds its breath." },
+      { at: 4.6, title: "The Swing", text: "A fastball catches the plate and the bat meets it clean." },
+      { at: 7.2, title: "Deep Left", text: "The ball climbs over the lights and keeps carrying." },
+      { at: 11.4, title: "Gone", text: "A walk-off blast clears the wall as the crowd erupts." },
+      { at: 15.2, title: "Final", text: "Home wins it with one swing in the bottom of the ninth." }
+    ];
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function easeOut(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function mix(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function drawSky(time) {
+      const g = ctx.createLinearGradient(0, 0, 0, 560);
+      g.addColorStop(0, "#6fb8ff");
+      g.addColorStop(0.48, "#b9e0ff");
+      g.addColorStop(1, "#f7d083");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1600, 900);
+
+      ctx.save();
+      ctx.globalAlpha = 0.62;
+      for (let i = 0; i < 22; i++) {
+        const x = (i * 137 + time * 10) % 1770 - 120;
+        const y = 70 + (i % 5) * 32;
+        drawCloud(x, y, 0.6 + (i % 4) * 0.13);
+      }
+      ctx.restore();
+    }
+
+    function drawCloud(x, y, s) {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 10 * s, 46 * s, 18 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 38 * s, y, 52 * s, 24 * s, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + 88 * s, y + 14 * s, 48 * s, 19 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawStands(time) {
+      ctx.fillStyle = "#1b3348";
+      ctx.fillRect(0, 330, 1600, 270);
+      ctx.fillStyle = "#102536";
+      ctx.fillRect(0, 362, 1600, 42);
+      ctx.fillRect(0, 456, 1600, 38);
+
+      for (let r = 0; r < 6; r++) {
+        for (let i = 0; i < 90; i++) {
+          const x = i * 19 - 16 + (r % 2) * 8;
+          const y = 382 + r * 31;
+          const hue = (i * 17 + r * 39) % 360;
+          const flicker = Math.sin(time * 8 + i) > 0.82 ? 0.95 : 0.68;
+          ctx.fillStyle = `hsla(${hue}, 72%, 74%, ${flicker})`;
+          ctx.fillRect(x, y, 8, 11);
+        }
+      }
+
+      ctx.fillStyle = "#0a1725";
+      ctx.fillRect(118, 232, 240, 112);
+      ctx.fillStyle = "#f5c542";
+      ctx.font = "800 28px ui-sans-serif, system-ui";
+      ctx.fillText("9TH", 145, 278);
+      ctx.fillStyle = "#edf7ff";
+      ctx.font = "900 42px ui-sans-serif, system-ui";
+      ctx.fillText(time > 11.3 ? "HOME 6" : "HOME 3", 145, 326);
+
+      drawLightTower(1320, 70);
+      drawLightTower(238, 80);
+    }
+
+    function drawLightTower(x, y) {
+      ctx.strokeStyle = "#26374a";
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 520);
+      ctx.lineTo(x + 50, y);
+      ctx.stroke();
+      ctx.fillStyle = "#e9fbff";
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(x + 22 + i * 18, y + 16, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawField() {
+      ctx.fillStyle = "#207a3e";
+      ctx.fillRect(0, 560, 1600, 340);
+
+      ctx.save();
+      ctx.translate(800, 850);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = "#b87947";
+      ctx.fillRect(-236, -236, 472, 472);
+      ctx.restore();
+
+      ctx.fillStyle = "#d29b63";
+      ctx.beginPath();
+      ctx.ellipse(800, 710, 162, 58, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#f8f5e8";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(800, 850);
+      ctx.lineTo(470, 620);
+      ctx.moveTo(800, 850);
+      ctx.lineTo(1130, 620);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f8f5e8";
+      drawBase(800, 830, 36);
+      drawBase(470, 620, 28);
+      drawBase(1130, 620, 28);
+      drawBase(800, 540, 30);
+    }
+
+    function drawBase(x, y, size) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+
+    function drawPitcher(time) {
+      const wind = clamp((time - 1.5) / 2.2, 0, 1);
+      const release = clamp((time - 3.7) / 1.1, 0, 1);
+      const arm = Math.sin(easeInOut(wind) * Math.PI) * 38 - release * 36;
+      const leg = Math.sin(easeInOut(wind) * Math.PI) * 34;
+      const x = 800;
+      const y = 658;
+
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#f7fbff";
+      ctx.lineWidth = 24;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 40);
+      ctx.lineTo(x - 18, y + 86);
+      ctx.moveTo(x, y + 42);
+      ctx.lineTo(x + 32 + leg, y + 80);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#e23d48";
+      ctx.lineWidth = 20;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 20);
+      ctx.lineTo(x - 44, y - 44 - arm);
+      ctx.moveTo(x + 4, y - 18);
+      ctx.lineTo(x + 42, y - 4 + arm * 0.25);
+      ctx.stroke();
+
+      ctx.fillStyle = "#e23d48";
+      ctx.fillRect(x - 32, y - 24, 64, 78);
+      ctx.fillStyle = "#f1c7a3";
+      ctx.beginPath();
+      ctx.arc(x, y - 58, 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#18243a";
+      ctx.fillRect(x - 28, y - 84, 56, 18);
+    }
+
+    function drawBatter(time) {
+      const swing = clamp((time - 4.4) / 1.1, 0, 1);
+      const follow = easeOut(swing);
+      const x = 926;
+      const y = 800;
+
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#f7fbff";
+      ctx.lineWidth = 28;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y - 30);
+      ctx.lineTo(x - 38, y + 32);
+      ctx.moveTo(x + 4, y - 28);
+      ctx.lineTo(x + 52, y + 24);
+      ctx.stroke();
+
+      ctx.fillStyle = "#2d5ee8";
+      ctx.fillRect(x - 36, y - 112, 72, 92);
+      ctx.fillStyle = "#f1c7a3";
+      ctx.beginPath();
+      ctx.arc(x, y - 146, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#16315a";
+      ctx.fillRect(x - 34, y - 176, 70, 20);
+
+      ctx.save();
+      ctx.translate(x + 8, y - 103);
+      ctx.rotate(mix(-0.86, 1.25, follow));
+      ctx.strokeStyle = "#f3d17c";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(116, -10);
+      ctx.stroke();
+      ctx.restore();
+
+      if (swing > 0.18 && swing < 0.56) {
+        ctx.save();
+        ctx.globalAlpha = 1 - Math.abs(swing - 0.37) * 2.7;
+        ctx.fillStyle = "#fff3a8";
+        ctx.beginPath();
+        ctx.moveTo(1002, 693);
+        ctx.lineTo(1058, 660);
+        ctx.lineTo(1032, 722);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function ballPosition(time) {
+      if (time < 3.8) return { x: 760, y: 608, r: 9, visible: false };
+      if (time < 5.0) {
+        const p = easeInOut((time - 3.8) / 1.2);
+        return { x: mix(760, 988, p), y: mix(608, 694, p), r: mix(9, 13, p), visible: true };
+      }
+      if (time < 11.2) {
+        const p = (time - 5.0) / 6.2;
+        const arc = Math.sin(p * Math.PI);
+        return { x: mix(988, 1210, p), y: mix(694, 250, p) - arc * 250, r: mix(13, 6, p), visible: true };
+      }
+      if (time < 13.2) {
+        const p = (time - 11.2) / 2;
+        return { x: mix(1210, 1378, p), y: mix(250, 392, p), r: mix(6, 4, p), visible: true };
+      }
+      return { x: 1378, y: 392, r: 4, visible: false };
+    }
+
+    function drawBall(time) {
+      const b = ballPosition(time);
+      if (!b.visible) return;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(255, 244, 190, 0.95)";
+      ctx.shadowBlur = time > 5 ? 16 : 4;
+      ctx.fillStyle = "#fff8e8";
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#d8232a";
+      ctx.lineWidth = Math.max(1, b.r * 0.18);
+      ctx.beginPath();
+      ctx.arc(b.x - b.r * 0.35, b.y, b.r * 0.42, -1.25, 1.25);
+      ctx.arc(b.x + b.r * 0.35, b.y, b.r * 0.42, 1.9, 4.4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTrail(time) {
+      if (time < 5 || time > 12.2) return;
+      ctx.save();
+      for (let i = 0; i < 16; i++) {
+        const t = clamp(time - i * 0.08, 5, 12.2);
+        const b = ballPosition(t);
+        ctx.globalAlpha = Math.max(0, 0.26 - i * 0.014);
+        ctx.fillStyle = "#fff0a5";
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, Math.max(1, b.r - i * 0.18), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawFireworks(time) {
+      if (time < 11.2) return;
+      const boom = clamp((time - 11.2) / 1.8, 0, 1);
+      const sparkle = clamp((time - 13.6) / 3.2, 0, 1);
+      const bursts = [
+        [1240, 210, "#f5c542"],
+        [1055, 170, "#34d399"],
+        [1390, 150, "#fb7185"]
+      ];
+
+      ctx.save();
+      bursts.forEach(([x, y, color], idx) => {
+        const p = clamp(boom - idx * 0.16 + sparkle * 0.45, 0, 1);
+        if (p <= 0) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4;
+        ctx.globalAlpha = 1 - p * 0.55;
+        for (let i = 0; i < 18; i++) {
+          const a = (Math.PI * 2 * i) / 18;
+          const inner = 12 + p * 18;
+          const outer = 22 + p * 95;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(a) * inner, y + Math.sin(a) * inner);
+          ctx.lineTo(x + Math.cos(a) * outer, y + Math.sin(a) * outer);
+          ctx.stroke();
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawWall(time) {
+      ctx.fillStyle = "#123d2d";
+      ctx.fillRect(0, 520, 1600, 60);
+      ctx.fillStyle = "#f5c542";
+      ctx.font = "900 34px ui-sans-serif, system-ui";
+      ctx.fillText(time > 11.2 ? "WALK-OFF HOME RUN" : "385 FT", 1150, 562);
+    }
+
+    function drawCrowdWave(time) {
+      if (time < 11) return;
+      ctx.save();
+      ctx.globalAlpha = clamp((time - 11) / 2, 0, 1);
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      for (let i = 0; i < 42; i++) {
+        const x = i * 42 - 20;
+        const h = 20 + Math.sin(time * 8 + i * 0.7) * 14;
+        ctx.fillRect(x, 392 - h, 24, h);
+      }
+      ctx.restore();
+    }
+
+    function drawVignette() {
+      const g = ctx.createRadialGradient(800, 460, 160, 800, 460, 950);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, "rgba(0,0,0,0.35)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1600, 900);
+    }
+
+    function setCopy(time) {
+      const current = chapters.reduce((last, item) => time >= item.at ? item : last, chapters[0]);
+      chapter.textContent = current.title;
+      caption.textContent = current.text;
+      homeScore.textContent = time >= 11.2 ? "6" : "3";
+      countText.textContent = time >= 5 ? "In play" : "3-2";
+      timeText.textContent = `0:${String(Math.floor(time)).padStart(2, "0")} / 0:${duration}`;
+    }
+
+    function render(time) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawSky(time);
+      drawStands(time);
+      drawCrowdWave(time);
+      drawWall(time);
+      drawField();
+      drawPitcher(time);
+      drawBatter(time);
+      drawTrail(time);
+      drawBall(time);
+      drawFireworks(time);
+      drawVignette();
+      setCopy(time);
+    }
+
+    function tick(now) {
+      if (playing) {
+        activeTime = ((now - startedAt) / 1000) % duration;
+        scrub.value = String(Math.round((activeTime / duration) * 1000));
+      }
+      render(activeTime);
+      requestAnimationFrame(tick);
+    }
+
+    function setPlaying(next) {
+      playing = next;
+      playIcon.hidden = playing;
+      pauseIcon.hidden = !playing;
+      playPause.setAttribute("aria-label", playing ? "Pause" : "Play");
+      if (playing) {
+        startedAt = performance.now() - pausedAt * 1000;
+      } else {
+        pausedAt = activeTime;
+      }
+    }
+
+    playPause.addEventListener("click", () => setPlaying(!playing));
+
+    scrub.addEventListener("input", () => {
+      activeTime = (Number(scrub.value) / 1000) * duration;
+      pausedAt = activeTime;
+      startedAt = performance.now() - activeTime * 1000;
+      render(activeTime);
+    });
+
+    scrub.addEventListener("pointerdown", () => setPlaying(false));
+
+    canvas.addEventListener("click", () => setPlaying(!playing));
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
