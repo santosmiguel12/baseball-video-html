@@ -1,0 +1,67 @@
+name: InfoSec review finding
+description: Report a public-safe security posture finding.
+title: "[InfoSec] "
+labels:
+  - infosec
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Finding title
+      placeholder: Brief description of the issue
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Low
+        - Medium
+        - High
+        - Critical
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: Area affected
+      placeholder: Authentication, secrets, permissions, dependencies, API, etc.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Explain the problem clearly. Do not include secrets or sensitive details.
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: Risk
+      description: What could happen if this is not corrected?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Public-safe file, line, behavior, or screenshot reference.
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation
+      description: What change should be made?
+    validations:
+      required: true
+  - type: checkboxes
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      options:
+        - label: The problem was corrected.
+        - label: Tests or validation were added if applicable.
+        - label: InfoSec reviewed the correction.

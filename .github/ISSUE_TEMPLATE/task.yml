@@ -1,0 +1,24 @@
+name: General task
+description: Track a small project task or improvement.
+title: "[Task] "
+labels:
+  - task
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the task or improvement.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What must be true before this task is complete?
+      value: |
+        - [ ] The change is implemented.
+        - [ ] The static site still works.
+        - [ ] Documentation was updated if needed.
+    validations:
+      required: true
